@@ -1,0 +1,17 @@
+# Elite Dynasty
+#
+# Hooks on_game_start_after_lobby because that is the first point at which
+# the game knows which characters are controlled by human players. Each
+# human player's dynasty is then granted every dynasty legacy perk.
+
+on_game_start_after_lobby = {
+	on_actions = {
+		elite_dynasty_game_start
+	}
+}
+
+elite_dynasty_game_start = {
+	effect = {
+		elite_dynasty_grant_legacies_effect = yes
+	}
+}
