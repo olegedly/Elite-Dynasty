@@ -1,4 +1,4 @@
-# Elite Dynasty
+﻿# Elite Dynasty
 #
 # Hooks on_game_start_after_lobby because that is the first point at which
 # the game knows which characters are controlled by human players. Each

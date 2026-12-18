@@ -38,6 +38,10 @@ When a new game starts, for every human player:
   the DLC tracks.
 - Skips legacies the dynasty already has, so a dynasty that starts with some
   unlocked legacies does not log duplicate-perk errors.
+- Keeps the dynasty's **renown** total and **Level of Splendor** where they
+  were. `add_dynasty_perk` charges the normal renown cost for each legacy, so
+  the mod refunds exactly that amount and then walks the splendor level back
+  down to its starting level.
 - Leaves all AI dynasties untouched.
 
 Because the first legacy of each track is granted, the legacy tracks also
@@ -77,6 +81,12 @@ granted.
 - `common/scripted_effects/elite_dynasty_effects.txt` iterates over
   `every_player`, enters each player's `dynasty` scope, and calls
   `add_dynasty_perk` for every legacy not already present.
+- Before granting anything it records the dynasty's current renown and
+  splendor level. Afterwards it refunds the exact renown that
+  `add_dynasty_perk` spent (the difference between the recorded renown and
+  the current renown), then uses `add_dynasty_prestige_level = -1` until the
+  splendor level is back at its recorded value. That level effect changes
+  the Level of Splendor without changing the current renown total.
 - All tracks are wrapped in `has_dlc_feature` checks matching their
   definitions, and every perk is wrapped in a `has_dynasty_perk` guard.
 - The mod only adds new files; it does not overwrite any vanilla file, so it
@@ -90,6 +100,10 @@ granted.
   legacies retroactively.
 - Only the human players' dynasties are affected. All members of those
   dynasties share the unlocked legacies.
+- The renown refund briefly counts as renown gained before the splendor
+  level is lowered again. The level is restored, but progress *within* that
+  starting splendor level may be reset to the level's floor. For a fresh
+  dynasty at 0 renown this is not noticeable.
 - Like any mod, this disables achievements for that campaign.
 - The perk list in `elite_dynasty_effects.txt` was generated from the game's
   `common/dynasty_perks` files for 1.20.1. After a major CK3 update that adds

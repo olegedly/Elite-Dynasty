@@ -10,6 +10,14 @@
 #
 # NOTE: The list below is generated from the game's common/dynasty_perks
 # files. Re-check it after a major CK3 update adds new legacy tracks.
+#
+# IMPORTANT: add_dynasty_perk charges the dynasty the normal scaling renown
+# cost of each legacy. To keep the renown total unchanged, the effect records
+# the starting renown and level, grants the legacies, then refunds exactly
+# the renown that was charged. The refund raises the dynasty's accumulated
+# renown (and therefore its Level of Splendor), so the splendor level is then
+# lowered back to its starting level with add_dynasty_prestige_level, which
+# changes the level without touching the current renown total.
 
 elite_dynasty_grant_legacies_effect = {
 	every_player = {
@@ -24,6 +32,17 @@ elite_dynasty_grant_legacies_effect = {
 
 # Called in dynasty scope.
 elite_dynasty_unlock_all_legacies_effect = {
+
+	# Remember the dynasty's renown and splendor level before any legacies
+	# are granted, so they can be restored exactly afterwards.
+	set_variable = {
+		name = elite_dynasty_start_renown
+		value = dynasty_prestige
+	}
+	set_variable = {
+		name = elite_dynasty_start_level
+		value = dynasty_prestige_level
+	}
 
 	# Base game legacy tracks (7 tracks, 35 legacies)
 	# Blood (5 legacies)
@@ -543,4 +562,24 @@ elite_dynasty_unlock_all_legacies_effect = {
 			add_dynasty_perk = pam_legacy_5
 		}
 	}
+
+	# Refund the renown that add_dynasty_perk spent on the new legacies.
+	# The expression is the difference between the starting renown and the
+	# current (now lower) renown, so it also works when some legacies were
+	# already unlocked before this hook ran.
+	add_dynasty_prestige = {
+		value = var:elite_dynasty_start_renown
+		subtract = dynasty_prestige
+	}
+
+	# The refund counts as renown gained, which can raise the Level of
+	# Splendor. Walk the level back down to where it started. This effect
+	# changes the splendor level without changing the current renown total.
+	while = {
+		limit = { dynasty_prestige_level > var:elite_dynasty_start_level }
+		add_dynasty_prestige_level = -1
+	}
+
+	remove_variable = elite_dynasty_start_renown
+	remove_variable = elite_dynasty_start_level
 }
